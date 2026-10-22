@@ -4,16 +4,19 @@ A data ingestion and exploratory analysis pipeline for human D2 dopamine recepto
 
 ## Project Structure
 
-    d2-receptor-pipeline/
+    d2_receptor_pipeline/
+    |
     ├── notebooks/             
     │   └── 01_eda.ipynb       # Exploratory data analysis
+    |
     ├── pipeline/
     │   ├── etl.py             # ChEMBL data ingestion pipeline
     │   └── schema.sql         # PostgreSQL schema definition
+    |
     ├── .env                   # Environment variable template
     ├── .env.example
     ├── .gitignore
-    ├── requirements.txt       # Python dependencies
+    ├── requirements.txt       # Python dependencies 
     └── README.md
 
 ## Stack
@@ -39,7 +42,7 @@ ChEMBL REST API docs: https://www.ebi.ac.uk/chembl/api/data/docs
 ### 1. Schema creation
 
 ```bash
-psql -U your_user -d d2_qsar -f schema.sql
+psql -U your_user -d d2_qsar -f pipeline/schema.sql
 ```
 
 Creates a `qsar` schema with three tables:
@@ -50,7 +53,7 @@ Creates a `qsar` schema with three tables:
 ### 2. Data ingestion
 
 ```bash
-python etl.py
+python pipeline/etl.py
 ```
 
 The ETL pipeline:
@@ -66,8 +69,8 @@ Open `01_eda.ipynb` in Jupyter. Reads directly from PostgreSQL — no intermedia
 
 ```bash
 # Clone and set up environment
-git clone https://github.com/adamhuffds/d2-receptor-pipeline
-cd d2-receptor-pipeline
+git clone https://github.com/adamhuffds/d2_receptor_pipeline
+cd d2_receptor_pipeline
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -77,8 +80,8 @@ cp .env.example .env
 # edit .env with your PostgreSQL credentials
 
 # Create schema and run ETL
-psql -U your_user -d d2_qsar -f schema.sql
-python etl.py
+psql -U your_user -d d2_qsar -f pipeline/schema.sql
+python pipeline/etl.py
 
 # Launch notebook
 jupyter notebook
