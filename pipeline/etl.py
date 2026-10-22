@@ -192,27 +192,31 @@ def load_data(activity_records: list[dict], mol_map: dict[str, dict], engine) ->
 
         log.info(f"Assays processed: {len(assay_id_map)}")
 
-        log.info("Inserting bioactivity records...")
+        log.info("Upserting bioactivity records...")
         inserted = 0
+        existing_count = 0
         skipped = 0
         for rec in activity_records:
+            activity_id = rec.get("activity_id")
             compound_id = compound_id_map.get(rec.get("molecule_chembl_id", ""))
             assay_id = assay_id_map.get(rec.get("assay_chembl_id", ""))
 
-            if not compound_id or not assay_id:
+            if not activity_id or not compound_id or not assay_id:
                 skipped += 1
                 continue
 
-            session.execute(
+            result = session.execute(
                 text("""
                     INSERT INTO qsar.bioactivity
-                        (compound_id, assay_id, activity_type,
+                        (chembl_activity_id, compound_id, assay_id, activity_type,
                          value, units, pic50, relation, activity_comment)
                     VALUES
-                        (:compound_id, :assay_id, :activity_type,
+                        (:chembl_activity_id, :compound_id, :assay_id, :activity_type,
                          :value, :units, :pic50, :relation, :activity_comment)
+                    ON CONFLICT (chembl_activity_id) DO NOTHING
                 """),
                 {
+                    "chembl_activity_id": activity_id,
                     "compound_id":      compound_id,
                     "assay_id":         assay_id,
                     "activity_type":    rec.get("standard_type"),
@@ -223,10 +227,17 @@ def load_data(activity_records: list[dict], mol_map: dict[str, dict], engine) ->
                     "activity_comment": rec.get("activity_comment"),
                 },
             )
-            inserted += 1
+            # rowcount is 1 for a new row, 0 when ON CONFLICT skipped an existing one
+            if result.rowcount:
+                inserted += 1
+            else:
+                existing_count += 1
 
         session.commit()
-        log.info(f"Bioactivity inserted: {inserted}, skipped: {skipped}")
+        log.info(
+            f"Bioactivity inserted: {inserted}, already present: {existing_count}, "
+            f"skipped: {skipped}"
+        )
 
 # ==============================
 # Main

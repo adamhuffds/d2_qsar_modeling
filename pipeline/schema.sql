@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS qsar.assays (
 
 CREATE TABLE IF NOT EXISTS qsar.bioactivity (
     id SERIAL PRIMARY KEY,
+    chembl_activity_id INTEGER UNIQUE NOT NULL,
     compound_id INTEGER NOT NULL REFERENCES qsar.compounds(id),
     assay_id INTEGER NOT NULL REFERENCES qsar.assays(id),
     activity_type VARCHAR(50),
