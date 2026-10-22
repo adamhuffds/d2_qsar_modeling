@@ -6,11 +6,15 @@ sqlalchemy>=2.0
 psycopg2-binary
 
 # ChEMBL data retrieval
+requests
 chembl_webresource_client
 
-# Data 
+# Data
 pandas
 numpy
+
+# Cheminformatics
+rdkit
 
 # Modeling
 scikit-learn
